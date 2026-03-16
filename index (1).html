@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMAX Rev Ops — 4 Agents SMART Framework</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0B1529;--card:#111D35;--card2:#0D1A30;--border:#1E3560;
+  --a1:#8B5CF6;--a2:#1A56B0;--a3:#D4890A;--a4:#197347;
+  --red:#E74C3C;--amber:#F5A623;--green:#27AE60;--teal:#17A2B8;
+  --txt:#D0DFF0;--muted:#5A7A9A;--white:#FFF;--light:#A8C8F8;
+}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,Arial,sans-serif;min-height:100vh}
+
+.top-bar{background:linear-gradient(135deg,#0D1B3E,#152A55);border-bottom:2px solid var(--a2);padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+.top-bar h1{font-size:15px;color:var(--white)}
+.top-bar small{font-size:10px;color:var(--muted);display:block;margin-top:2px}
+.ver{background:var(--a2);color:var(--light);font-size:9px;font-weight:700;padding:3px 10px;border-radius:20px}
+
+.tabs{display:flex;gap:0;background:#0A1220;border-bottom:2px solid var(--border);position:sticky;top:0;z-index:100}
+.tab{flex:1;text-align:center;padding:12px 6px;cursor:pointer;font-size:10.5px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;transition:all .2s}
+.tab:hover{background:#111D35;color:var(--light)}
+.tab.active{color:var(--white);background:#111D35}
+.tab[data-t="ov"].active{border-bottom-color:var(--teal)}
+.tab[data-t="a1"].active{border-bottom-color:var(--a1)}
+.tab[data-t="a2"].active{border-bottom-color:var(--a2)}
+.tab[data-t="a3"].active{border-bottom-color:var(--a3)}
+.tab[data-t="a4"].active{border-bottom-color:var(--a4)}
+.tab .tb{display:inline-block;width:22px;height:22px;border-radius:6px;line-height:22px;font-size:9px;font-weight:900;color:#fff;margin-right:4px;vertical-align:middle}
+
+.pnl{display:none;padding:20px 24px;animation:fi .3s}
+.pnl.active{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.sec{margin-bottom:20px}
+.st{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.st .d{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+
+.c{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;transition:transform .15s,box-shadow .15s}
+.c:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.cl{font-size:8px;font-weight:700;letter-spacing:1.5px;color:var(--muted);margin-bottom:6px}
+.cv{font-size:20px;font-weight:800;line-height:1.2}
+.cs{font-size:9px;color:var(--muted);margin-top:4px}
+
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:8px;font-weight:700}
+.p-ai{background:#8B5CF620;color:#A78BFA;border:1px solid #8B5CF660}
+.p-human{background:#D4890A20;color:#FFD080;border:1px solid #D4890A60}
+.p-s{background:#1A56B020;color:#4A9EDB;border:1px solid #1A56B060}
+.p-m{background:#27AE6020;color:#50E080;border:1px solid #27AE6060}
+.p-a{background:#E74C3C20;color:#FF7070;border:1px solid #E74C3C60}
+.p-r{background:#17A2B820;color:#4AC8D8;border:1px solid #17A2B860}
+.p-t{background:#F5A62320;color:#FFD080;border:1px solid #F5A62360}
+
+table{width:100%;border-collapse:collapse;font-size:10px}
+th{background:#0A1428;color:var(--light);font-weight:700;padding:8px 10px;text-align:left;border-bottom:2px solid var(--border);font-size:9px;letter-spacing:.5px}
+td{padding:7px 10px;border-bottom:1px solid #1A2A40;color:var(--txt);vertical-align:top}
+tr:hover td{background:#111D35}
+.mono{font-family:'Courier New',monospace;font-size:10px;color:var(--light)}
+
+.al{border-radius:8px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:10px}
+.al-i{font-size:16px;flex-shrink:0;line-height:1.2}
+.al-b{flex:1}
+.al-t{font-size:10px;font-weight:700;margin-bottom:3px}
+.al-x{font-size:9px;line-height:1.5}
+.al-r{background:#E74C3C15;border:1px solid #E74C3C40}.al-r .al-t{color:#FF7070}
+.al-a{background:#F5A62315;border:1px solid #F5A62340}.al-a .al-t{color:#FFD080}
+.al-g{background:#27AE6015;border:1px solid #27AE6040}.al-g .al-t{color:#50E080}
+.al-b2{background:#1A56B015;border:1px solid #1A56B040}.al-b2 .al-t{color:#4A9EDB}
+.al-p{background:#8B5CF615;border:1px solid #8B5CF640}.al-p .al-t{color:#A78BFA}
+
+.smart-row{display:grid;grid-template-columns:80px 1fr;gap:0;margin-bottom:0}
+.smart-letter{font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;border-right:3px solid var(--border)}
+.smart-body{padding:10px 16px}
+.smart-label{font-size:9px;font-weight:700;letter-spacing:1px;margin-bottom:4px}
+.smart-content{font-size:10px;line-height:1.7;color:var(--txt)}
+.smart-kpi{font-size:10px;font-weight:700;margin-top:4px}
+
+.flow-h{display:flex;align-items:stretch;gap:0;margin:16px 0}
+.flow-box{flex:1;text-align:center;padding:14px 10px;border-radius:10px;border:1.5px solid var(--border);position:relative}
+.flow-box:hover{background:#1A2A48}
+.flow-arr{width:28px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+
+.io-grid{display:grid;grid-template-columns:1fr 60px 1fr;gap:0;align-items:start;margin:10px 0}
+.io-box{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px}
+.io-box h4{font-size:9px;font-weight:700;letter-spacing:1px;margin-bottom:8px}
+.io-item{font-size:9px;color:var(--txt);line-height:2;padding-left:8px;border-left:2px solid var(--border)}
+.io-arrow{display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--muted)}
+
+.dt-node{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:8px;border-left:4px solid var(--border)}
+.dt-node.hit{border-left-color:var(--green)}
+.dt-node.miss{border-left-color:var(--red)}
+.dt-node.over{border-left-color:var(--a1)}
+.dt-q{font-size:10px;font-weight:700;color:var(--white);margin-bottom:4px}
+.dt-a{font-size:9px;color:var(--txt);line-height:1.6}
+
+.gauge{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.gauge-l{font-size:8px;font-weight:700;letter-spacing:1px;color:var(--muted);margin-bottom:6px}
+.gauge-n{font-size:26px;font-weight:900;line-height:1}
+.gauge-bar{height:4px;background:#1A2A40;border-radius:2px;margin-top:8px;overflow:hidden}
+.gauge-fill{height:100%;border-radius:2px}
+.gauge-s{font-size:8px;color:var(--muted);margin-top:4px}
+
+.spine{background:linear-gradient(90deg,#0F2A50,#1A3A6B);border:2px solid #2E6BC4;border-radius:10px;padding:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.sp-chip{background:#1E3A6A;border:1px solid #3060A0;border-radius:5px;padding:4px 8px;font-size:8.5px;color:#90C0F0;white-space:nowrap;transition:all .15s;cursor:default}
+.sp-chip:hover{background:#284A80;border-color:#5080C0;color:#C0E0FF}
+
+.footer{text-align:center;padding:16px;font-size:8px;color:var(--muted);border-top:1px solid var(--border);margin-top:20px}
+
+@media(max-width:900px){.g2,.g3,.g4,.g5,.io-grid{grid-template-columns:1fr}.flow-h{flex-direction:column}.flow-arr{transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <h1>PMAX Rev Ops — 4 Agents SMART Framework for BD Team</h1>
+    <small>CEO Brief → SMART Model · B2B Best Practice · 7-Layer Agent Architecture · Single Data Spine</small>
+  </div>
+  <span class="ver">CEO-Aligned v2.0</span>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-t="ov" onclick="sw('ov')"><span class="tb" style="background:var(--teal)">☰</span>OVERVIEW<br><span style="font-size:8px;color:var(--muted)">SMART + Full Flow</span></div>
+  <div class="tab" data-t="a1" onclick="sw('a1')"><span class="tb" style="background:var(--a1)">A1</span>DATA SCRAPING<br><span style="font-size:8px;color:var(--muted)">AI-Driven</span></div>
+  <div class="tab" data-t="a2" onclick="sw('a2')"><span class="tb" style="background:var(--a2)">A2</span>REV INTEL<br><span style="font-size:8px;color:var(--muted)">Analysis & Allocate</span></div>
+  <div class="tab" data-t="a3" onclick="sw('a3')"><span class="tb" style="background:var(--a3)">A3</span>GTM ACTION<br><span style="font-size:8px;color:var(--muted)">Human-Driven</span></div>
+  <div class="tab" data-t="a4" onclick="sw('a4')"><span class="tb" style="background:var(--a4)">A4</span>BD MGMT<br><span style="font-size:8px;color:var(--muted)">AI-Driven</span></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- OVERVIEW -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="pnl active" id="p-ov">
+
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--teal)"></div>CEO Brief → 4-Agent Architecture Mapping</div>
+    <div class="flow-h">
+      <div class="flow-box" style="border-color:var(--a1)">
+        <div style="font-size:8px;font-weight:700;color:var(--a1);letter-spacing:1px">AGENT 1 · AI-DRIVEN</div>
+        <div style="font-size:13px;font-weight:800;color:var(--white);margin:6px 0">DATA SCRAPING</div>
+        <div style="font-size:9px;color:var(--txt);line-height:1.5">Thu thập & làm giàu data từ multiple sources. Client data, Financial data, Market data, BD profiles → đổ vào Data Spine.</div>
+        <div style="margin-top:8px"><span class="pill p-ai">AI-DRIVEN</span> <span class="pill p-s">CONTINUOUS</span></div>
+      </div>
+      <div class="flow-arr" style="color:var(--a1)">→</div>
+      <div class="flow-box" style="border-color:var(--a2)">
+        <div style="font-size:8px;font-weight:700;color:var(--a2);letter-spacing:1px">AGENT 2 · AI-DRIVEN</div>
+        <div style="font-size:13px;font-weight:800;color:var(--white);margin:6px 0">REV INTEL & ALLOCATE</div>
+        <div style="font-size:9px;color:var(--txt);line-height:1.5">Phân tích toàn bộ data → CLV Scoring → Client Allocation → Attack Strategy V1 → Product Sequencing & Bundling.</div>
+        <div style="margin-top:8px"><span class="pill p-ai">AI-DRIVEN</span> <span class="pill p-s">WEEKLY BATCH</span></div>
+      </div>
+      <div class="flow-arr" style="color:var(--a2)">→</div>
+      <div class="flow-box" style="border-color:var(--a3)">
+        <div style="font-size:8px;font-weight:700;color:var(--a3);letter-spacing:1px">AGENT 3 · HUMAN-DRIVEN</div>
+        <div style="font-size:13px;font-weight:800;color:var(--white);margin:6px 0">GTM ACTION</div>
+        <div style="font-size:9px;color:var(--txt);line-height:1.5">BD thực thi Attack Strategy V2. AI hỗ trợ: live scripts, handle objection, channel ops. Human quyết định approach & pricing.</div>
+        <div style="margin-top:8px"><span class="pill p-human">HUMAN-DRIVEN</span> <span class="pill p-t">REAL-TIME</span></div>
+      </div>
+      <div class="flow-arr" style="color:var(--a3)">→</div>
+      <div class="flow-box" style="border-color:var(--a4)">
+        <div style="font-size:8px;font-weight:700;color:var(--a4);letter-spacing:1px">AGENT 4 · AI-DRIVEN</div>
+        <div style="font-size:13px;font-weight:800;color:var(--white);margin:6px 0">BD MANAGEMENT</div>
+        <div style="font-size:9px;color:var(--txt);line-height:1.5">Track BD Portfolio, ELV, Achievement vs Target. Decision tree: Hit → Miss → Over. Auto-recommend actions theo logic.</div>
+        <div style="margin-top:8px"><span class="pill p-ai">AI-DRIVEN</span> <span class="pill p-s">DAILY + WEEKLY</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SMART Summary Table -->
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--amber)"></div>SMART Model — Summary (B2B Best Practice)</div>
+    <table>
+      <thead><tr><th style="width:60px">SMART</th><th style="background:var(--a1);color:#fff">A1: DATA SCRAPING</th><th style="background:var(--a2);color:#fff">A2: REV INTEL</th><th style="background:var(--a3);color:#fff">A3: GTM ACTION</th><th style="background:var(--a4);color:#fff">A4: BD MGMT</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:900;color:var(--amber);font-size:12px">S<br><span style="font-size:7px;color:var(--muted)">Specific</span></td>
+          <td>Thu thập & enrich data 100% leads trong pipeline: Client profile, financial (FC→Actual trên toàn bộ vòng đời), vertical, product, BD profile, partner/vendor data</td>
+          <td>Score CLV cho từng lead (Portfolio & Individual). Output: Client Allocation, Attack Strategy V1, Product Sequencing & Bundling Sequencing</td>
+          <td>BD thực thi GTM theo Attack Strategy V2 với AI-assisted scripts, handle objection, channel ops (call/chat/SMS). Cover full cycle: Approach → Brief → Proposal → Contract → Renewal/Expansion/Referral</td>
+          <td>Track BD Portfolio & ELV. So sánh Achievement vs Target, trigger Decision Tree (Hit/Miss/Over) → auto-recommend hỗ trợ actions theo từng scenario</td>
+        </tr>
+        <tr>
+          <td style="font-weight:900;color:var(--green);font-size:12px">M<br><span style="font-size:7px;color:var(--muted)">Measurable</span></td>
+          <td><strong>Data completeness ≥ 90%</strong> trên 12 entity types<br><strong>Freshness: &lt; 7 ngày</strong> cho financial data<br><strong>Dedup rate: &lt; 2%</strong></td>
+          <td><strong>CLV Scoring coverage: 100%</strong><br><strong>Allocation accuracy ≥ 85%</strong> vs actual win<br><strong>Strategy V1 adoption: ≥ 70%</strong> BD dùng recommend</td>
+          <td><strong>Contact rate ≥ 80%</strong> (allocated leads)<br><strong>Script compliance ≥ 75%</strong><br><strong>Conversion: Lead → Qualified ≥ 30%</strong><br><strong>Cycle time ≤ 45 ngày</strong> (Lead → Contract)</td>
+          <td><strong>Forecast accuracy ≥ 80%</strong><br><strong>Decision tree trigger: &lt; 24h</strong> after miss<br><strong>Recovery rate: 40%</strong> missed targets recovered</td>
+        </tr>
+        <tr>
+          <td style="font-weight:900;color:var(--a2);font-size:12px">A<br><span style="font-size:7px;color:var(--muted)">Achievable</span></td>
+          <td>Phase 0: Schema design (2w)<br>Phase 1: Core scraping pipeline (3w)<br>Phase 2: Enrichment layer (2w)<br>Total: <strong>7 tuần</strong></td>
+          <td>Phase 1: CLV scoring model (3w)<br>Phase 2: Allocation + Strategy V1 (3w)<br>Phase 3: Bundling logic (2w)<br>Total: <strong>8 tuần</strong></td>
+          <td>Phase 1: Script library + objection handler (3w)<br>Phase 2: Channel ops integration (2w)<br>Phase 3: Proposal automation (3w)<br>Total: <strong>8 tuần</strong></td>
+          <td>Phase 1: Portfolio tracking (2w)<br>Phase 2: Decision tree (3w)<br>Phase 3: Auto-recommend (2w)<br>Total: <strong>7 tuần</strong></td>
+        </tr>
+        <tr>
+          <td style="font-weight:900;color:var(--teal);font-size:12px">R<br><span style="font-size:7px;color:var(--muted)">Relevant</span></td>
+          <td>Feeds ALL downstream agents. Không có clean data → scoring sai, allocation sai, BD actions sai. <strong>Foundation layer — must build first.</strong></td>
+          <td>Trực tiếp quyết định BD focus vào đúng client, đúng product, đúng timing. <strong>Highest leverage trên revenue.</strong></td>
+          <td>Execution layer — nơi revenue thực sự xảy ra. AI chỉ assist, BD quyết định. <strong>Đúng mô hình CEO: Human-Driven.</strong></td>
+          <td>Closed-loop management. Không có agent này → không biết BD nào cần hỗ trợ, target nào sẽ miss. <strong>Cho phép CRO intervene kịp thời.</strong></td>
+        </tr>
+        <tr>
+          <td style="font-weight:900;color:var(--red);font-size:12px">T<br><span style="font-size:7px;color:var(--muted)">Time-bound</span></td>
+          <td><strong>MVP: Week 7</strong><br>L1 (human review): Week 8<br>L2 (sample review): Week 12<br>L3 (autonomous): Week 16</td>
+          <td><strong>MVP: Week 10</strong> (sau A1 MVP)<br>L1: Week 11<br>L2: Week 15<br>L3: Week 20</td>
+          <td><strong>MVP: Week 10</strong> (parallel với A2)<br>L1: Week 11<br>L2: Week 14<br>Human-in-loop vĩnh viễn</td>
+          <td><strong>MVP: Week 12</strong><br>L1: Week 13<br>L2: Week 17<br>L3: Week 22</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Data Spine -->
+  <div class="sec">
+    <div class="st"><div class="d" style="background:#2E6BC4"></div>Single Data Spine — 12 Entity Types (CEO Brief → Schema)</div>
+    <div class="spine">
+      <span style="font-size:9px;font-weight:700;color:var(--light);white-space:nowrap;margin-right:6px">ENTITIES →</span>
+      <div class="sp-chip" style="border-color:var(--a1)">Client Portfolio</div>
+      <div class="sp-chip" style="border-color:var(--a1)">Client Indi Data</div>
+      <div class="sp-chip" style="border-color:var(--a1)">Product Portfolio</div>
+      <div class="sp-chip" style="border-color:var(--a1)">Product Indi Data</div>
+      <div class="sp-chip" style="border-color:var(--a1)">Vertical Data</div>
+      <div class="sp-chip" style="border-color:var(--a1)">Project/POD Data</div>
+      <div class="sp-chip" style="border-color:var(--a1)">Partner/Vendor Data</div>
+      <div class="sp-chip" style="border-color:var(--amber)">Financial: FC→Actual</div>
+      <div class="sp-chip" style="border-color:var(--a2)">BD Portfolio</div>
+      <div class="sp-chip" style="border-color:var(--a2)">BD Indi (Skills/KPI/Target)</div>
+      <div class="sp-chip" style="border-color:var(--a2)">CLV Score (Portfolio & Indi)</div>
+      <div class="sp-chip" style="border-color:var(--a4)">Achievement vs Target Log</div>
+    </div>
+  </div>
+
+  <!-- Build Sequence -->
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--green)"></div>Build Sequence — Non-Negotiable Order</div>
+    <div class="al al-p">
+      <div class="al-i">⚠</div>
+      <div class="al-b">
+        <div class="al-t">CRITICAL: Agent 1 (Data Scraping) PHẢI đi trước tất cả</div>
+        <div class="al-x">Theo production methodology: không có clean data → scoring sai (A2), BD nhận sai lead (A3), management report sai (A4). <strong>Data schema design là Phase 0 — skip = rework toàn bộ.</strong> 12 entity types từ CEO brief phải được define canonical schema trước khi build bất kỳ agent nào khác.</div>
+      </div>
+    </div>
+    <div class="g4">
+      <div class="c" style="border-top:3px solid var(--a1)">
+        <div class="cl" style="color:var(--a1)">PHASE 1 · WEEK 1–7</div>
+        <div style="font-size:11px;font-weight:700;color:var(--white)">A1: Data Scraping</div>
+        <div style="font-size:9px;color:var(--txt);line-height:1.6;margin-top:6px">Schema design (12 entities) → Scraping pipeline → Enrichment → Data quality dashboard. <strong>Must complete before others start.</strong></div>
+      </div>
+      <div class="c" style="border-top:3px solid var(--a2)">
+        <div class="cl" style="color:var(--a2)">PHASE 2 · WEEK 8–15</div>
+        <div style="font-size:11px;font-weight:700;color:var(--white)">A2: Rev Intel & Allocate</div>
+        <div style="font-size:9px;color:var(--txt);line-height:1.6;margin-top:6px">CLV scoring model → Allocation optimization → Attack Strategy V1 → Product Sequencing. <strong>Depends on A1 data quality ≥ 90%.</strong></div>
+      </div>
+      <div class="c" style="border-top:3px solid var(--a3)">
+        <div class="cl" style="color:var(--a3)">PHASE 2 · WEEK 8–15 (PARALLEL)</div>
+        <div style="font-size:11px;font-weight:700;color:var(--white)">A3: GTM Action</div>
+        <div style="font-size:9px;color:var(--txt);line-height:1.6;margin-top:6px">Script library → Objection handler → Channel ops → Proposal automation. <strong>Can start parallel với A2. Human-driven, AI-assisted.</strong></div>
+      </div>
+      <div class="c" style="border-top:3px solid var(--a4)">
+        <div class="cl" style="color:var(--a4)">PHASE 3 · WEEK 12–22</div>
+        <div style="font-size:11px;font-weight:700;color:var(--white)">A4: BD Management</div>
+        <div style="font-size:9px;color:var(--txt);line-height:1.6;margin-top:6px">Portfolio tracking → Decision tree → Auto-recommend. <strong>Requires A2 allocation data + A3 activity data to function.</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- A1: DATA SCRAPING -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="pnl" id="p-a1">
+
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--a1)"></div>Agent 1 — Data Scraping (AI-Driven) · Dashboard</div>
+    <div class="g5">
+      <div class="gauge"><div class="gauge-l">CLIENT PROFILES</div><div class="gauge-n" style="color:var(--a1)">187</div><div class="gauge-bar"><div class="gauge-fill" style="width:92%;background:var(--a1)"></div></div><div class="gauge-s">92% complete (205 target)</div></div>
+      <div class="gauge"><div class="gauge-l">FINANCIAL DATA</div><div class="gauge-n" style="color:var(--amber)">78%</div><div class="gauge-bar"><div class="gauge-fill" style="width:78%;background:var(--amber)"></div></div><div class="gauge-s">FC→Actual mapped · 22% gaps</div></div>
+      <div class="gauge"><div class="gauge-l">PRODUCT PORTFOLIO</div><div class="gauge-n" style="color:var(--green)">96%</div><div class="gauge-bar"><div class="gauge-fill" style="width:96%;background:var(--green)"></div></div><div class="gauge-s">23/24 products mapped</div></div>
+      <div class="gauge"><div class="gauge-l">BD PROFILES</div><div class="gauge-n" style="color:var(--teal)">100%</div><div class="gauge-bar"><div class="gauge-fill" style="width:100%;background:var(--teal)"></div></div><div class="gauge-s">6/6 reps · Skills + KPI + Target</div></div>
+      <div class="gauge"><div class="gauge-l">DATA FRESHNESS</div><div class="gauge-n" style="color:var(--green)">4d</div><div class="gauge-bar"><div class="gauge-fill" style="width:57%;background:var(--green)"></div></div><div class="gauge-s">Target < 7 ngày ✓</div></div>
+    </div>
+  </div>
+
+  <!-- IO Diagram -->
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--a1)"></div>Data Entities — CEO Brief Mapping (12 Types)</div>
+    <table>
+      <thead><tr><th>ENTITY</th><th>SOURCE</th><th>SCRAPING METHOD</th><th>REFRESH RATE</th><th>COMPLETENESS</th><th>STATUS</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Client Portfolio</strong></td><td>CRM + BD Activity Master</td><td>API sync + manual import</td><td>Daily</td><td class="mono" style="color:var(--green)">94%</td><td><span class="pill p-m">LIVE</span></td></tr>
+        <tr><td><strong>Client Data (Indi)</strong></td><td>Web scraping + LinkedIn + BD notes</td><td>Gemini + Apify scraper</td><td>Weekly</td><td class="mono" style="color:var(--amber)">82%</td><td><span class="pill p-s">ENRICHING</span></td></tr>
+        <tr><td><strong>Product Portfolio</strong></td><td>Internal product database</td><td>Direct DB query</td><td>Monthly</td><td class="mono" style="color:var(--green)">96%</td><td><span class="pill p-m">LIVE</span></td></tr>
+        <tr><td><strong>Product Data (Indi)</strong></td><td>Delivery reports + margin data</td><td>Google Sheets sync</td><td>Weekly</td><td class="mono" style="color:var(--green)">88%</td><td><span class="pill p-m">LIVE</span></td></tr>
+        <tr><td><strong>Vertical Data</strong></td><td>Market reports + internal verticals DB</td><td>Web scraping + manual</td><td>Monthly</td><td class="mono" style="color:var(--green)">91%</td><td><span class="pill p-m">LIVE</span></td></tr>
+        <tr><td><strong>Project/POD Data</strong></td><td>PM tool + delivery tracker</td><td>API sync</td><td>Daily</td><td class="mono" style="color:var(--amber)">76%</td><td><span class="pill p-t">BUILDING</span></td></tr>
+        <tr><td><strong>Partner/Vendor Data</strong></td><td>Vendor database + contracts</td><td>Manual + OCR extraction</td><td>Quarterly</td><td class="mono" style="color:var(--amber)">68%</td><td><span class="pill p-t">BUILDING</span></td></tr>
+        <tr><td><strong>Financial: FC→Actual</strong></td><td>Finance system + Google Sheets</td><td>API + reconciliation script</td><td>Weekly</td><td class="mono" style="color:var(--amber)">78%</td><td><span class="pill p-a">GAP ⚠</span></td></tr>
+        <tr><td><strong>BD Portfolio</strong></td><td>BD Activity Master 2026</td><td>Direct read</td><td>Real-time</td><td class="mono" style="color:var(--green)">100%</td><td><span class="pill p-m">LIVE</span></td></tr>
+        <tr><td><strong>BD Indi (Skills/KPI)</strong></td><td>HR system + BD OS 2026</td><td>Manual + structured import</td><td>Monthly</td><td class="mono" style="color:var(--green)">100%</td><td><span class="pill p-m">LIVE</span></td></tr>
+        <tr><td><strong>Client Lists (per BD)</strong></td><td>Allocation output from A2</td><td>Agent-generated</td><td>Post-scoring</td><td class="mono" style="color:var(--muted)">—</td><td><span class="pill p-r">DEPENDS A2</span></td></tr>
+        <tr><td><strong>Full Lifecycle Data</strong></td><td>CRM lifecycle stages + activity log</td><td>Event-driven logging</td><td>Real-time</td><td class="mono" style="color:var(--amber)">72%</td><td><span class="pill p-t">BUILDING</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--red)"></div>Data Quality Alerts</div>
+    <div class="al al-r"><div class="al-i">✖</div><div class="al-b"><div class="al-t">FINANCIAL GAP — 22% leads thiếu FC→Actual mapping</div><div class="al-x">41 clients chưa có complete financial data trên toàn bộ vòng đời. Root cause: Finance team chưa reconcile Q4 2025 data. Impact: CLV scoring (A2) sẽ dùng estimated values thay vì actuals cho 22% leads → scoring confidence giảm.<br><strong>Action: Sync meeting với Finance team trước Week 8 (A2 MVP).</strong></div></div></div>
+    <div class="al al-a"><div class="al-i">⚠</div><div class="al-b"><div class="al-t">PARTNER/VENDOR DATA — 68% completeness (target 90%)</div><div class="al-x">Vendor contracts chưa được OCR extract đầy đủ. 12 vendor agreements missing pricing tiers. Impact: Product bundling logic (A2) thiếu vendor cost input → margin estimation may be off.<br><strong>Action: Priority OCR batch trên 12 contracts còn thiếu. ETA: 5 ngày.</strong></div></div></div>
+    <div class="al al-g"><div class="al-i">✓</div><div class="al-b"><div class="al-t">WEEKLY SCRAPING COMPLETE — 14 Mar 2026</div><div class="al-x">187 client profiles updated. 3 new companies added from BD outreach. 8 profile enrichments from LinkedIn (CMO contacts, org structure changes). Dedup: 0 duplicates found (target < 2%). Data freshness: 4 days average (target < 7 days).</div></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- A2: REV INTEL -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="pnl" id="p-a2">
+
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--a2)"></div>Agent 2 — Rev Intel & Allocate · Input → Output</div>
+    <div class="io-grid">
+      <div class="io-box">
+        <h4 style="color:var(--a1)">INPUT (từ Data Spine via A1)</h4>
+        <div class="io-item" style="border-color:var(--a1)">Client Portfolio + Client Indi Data</div>
+        <div class="io-item" style="border-color:var(--a1)">Product Portfolio + Product Indi Data</div>
+        <div class="io-item" style="border-color:var(--a1)">Vertical Data</div>
+        <div class="io-item" style="border-color:var(--a1)">Project/POD Data</div>
+        <div class="io-item" style="border-color:var(--a1)">Partner/Vendor Data</div>
+        <div class="io-item" style="border-color:var(--amber)">Financial Data: FC → Actual (full lifecycle)</div>
+        <div class="io-item" style="border-color:var(--a2)">BD Portfolio + BD Indi (Skills, KPI, Target)</div>
+      </div>
+      <div class="io-arrow">→</div>
+      <div class="io-box">
+        <h4 style="color:var(--green)">OUTPUT (written to Spine → feeds A3 & A4)</h4>
+        <div class="io-item" style="border-color:var(--green)">Portfolio CLV Forecast (aggregate)</div>
+        <div class="io-item" style="border-color:var(--green)">CLV Indi Forecast = <strong>SCORING</strong></div>
+        <div class="io-item" style="border-color:var(--green)">Product Portfolio recommendation</div>
+        <div class="io-item" style="border-color:var(--green)">Product Indi matching (per client)</div>
+        <div class="io-item" style="border-color:var(--green)">Vertical intelligence summary</div>
+        <div class="io-item" style="border-color:var(--green)">Client Allocation (lead → BD rep)</div>
+        <div class="io-item" style="border-color:var(--amber)">Attack Strategy V1 + Product Sequencing + Bundling V1</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLV Scoring Demo -->
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--a2)"></div>Demo — CLV Scoring: HD Bank (Full Lifecycle)</div>
+    <table>
+      <thead><tr><th>CLV DIMENSION</th><th>DATA SOURCE</th><th>METRIC</th><th>SCORE</th><th>NOTES</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Current Revenue (Actual)</strong></td><td>Financial: FC→Actual</td><td>2.1 tỷ VNĐ/năm hiện tại</td><td class="mono" style="color:var(--green)">28/30</td><td>Top 15% portfolio</td></tr>
+        <tr><td><strong>Growth Potential (FC)</strong></td><td>FC model + vertical growth rate</td><td>Est. 3.8 tỷ VNĐ/năm (Year 2)</td><td class="mono" style="color:var(--green)">18/20</td><td>Finance vertical CAGR 22%</td></tr>
+        <tr><td><strong>Product Expansion</strong></td><td>Product Portfolio × Client fit</td><td>3 thêm products mappable</td><td class="mono" style="color:var(--green)">14/15</td><td>SEO, Content, CRM fit</td></tr>
+        <tr><td><strong>Retention Probability</strong></td><td>Lifecycle data + NPS + activity</td><td>87% retention likelihood</td><td class="mono" style="color:var(--green)">13/15</td><td>High engagement signals</td></tr>
+        <tr><td><strong>Strategic Fit (Vertical)</strong></td><td>Vertical data + brand value</td><td>Finance Tier 1, flagship</td><td class="mono" style="color:var(--green)">10/10</td><td>Reference client potential</td></tr>
+        <tr><td><strong>Cost to Serve</strong></td><td>Project/POD + vendor costs</td><td>Margin 28% (above floor 23%)</td><td class="mono" style="color:var(--amber)">7/10</td><td>Acceptable but optimize</td></tr>
+        <tr style="background:#0D1B3E"><td colspan="3" style="text-align:right;font-weight:700;color:var(--white)">CLV SCORE (INDI)</td><td style="font-size:18px;font-weight:900;color:var(--amber)">90/100</td><td><span class="pill p-s" style="font-size:10px">TIER 1 — STRATEGIC</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Attack Strategy V1 -->
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--a2)"></div>Attack Strategy V1 Output — HD Bank</div>
+    <div class="g2">
+      <div class="c" style="border-left:4px solid var(--a2)">
+        <div class="cl" style="color:var(--a2)">PRODUCT SEQUENCING (Recommended Order)</div>
+        <table>
+          <thead><tr><th>#</th><th>PRODUCT</th><th>FIT SCORE</th><th>EST. REVENUE</th><th>TIMING</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><strong>Performance Ads</strong> (current)</td><td class="mono" style="color:var(--green)">95</td><td>2.1 tỷ</td><td>Active — renew May</td></tr>
+            <tr><td>2</td><td><strong>SEO</strong> (upsell)</td><td class="mono" style="color:var(--green)">88</td><td>+0.8 tỷ</td><td>Q2 2026 — post renewal</td></tr>
+            <tr><td>3</td><td><strong>Content Marketing</strong></td><td class="mono" style="color:var(--amber)">72</td><td>+0.5 tỷ</td><td>Q3 2026</td></tr>
+            <tr><td>4</td><td><strong>CRM/Automation</strong></td><td class="mono" style="color:var(--amber)">65</td><td>+0.4 tỷ</td><td>Q4 2026</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="c" style="border-left:4px solid var(--amber)">
+        <div class="cl" style="color:var(--amber)">BUNDLING STRATEGY V1</div>
+        <div style="font-size:10px;line-height:1.8;color:var(--txt)">
+          <strong style="color:var(--amber)">Bundle A (Renewal):</strong> Performance Ads + SEO → 2.9 tỷ → discount 5% if 12-month contract → 2.76 tỷ (margin 26%)<br>
+          <strong style="color:var(--green)">Bundle B (Full Stack):</strong> Perf + SEO + Content → 3.4 tỷ → discount 8% → 3.13 tỷ (margin 24%)<br>
+          <strong style="color:var(--a2)">Bundle C (Aspirational):</strong> All 4 → 3.8 tỷ → discount 10% → 3.42 tỷ (margin 23% — at floor)<br>
+          <br><strong style="color:var(--white)">Recommendation:</strong> Lead with Bundle A (renewal lock-in), upgrade to B in Q3. Bundle C only if client initiates.
+        </div>
+        <div class="al al-a" style="margin-top:10px"><div class="al-i">→</div><div class="al-b"><div class="al-t">→ Feeds A3: BD receives Strategy V1 + 3 bundle options</div><div class="al-x">BD refines to V2 based on human judgment + client relationship context</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--red)"></div>Rev Intel Alerts</div>
+    <div class="al al-r"><div class="al-i">✖</div><div class="al-b"><div class="al-t">CLV SCORE DROP — Tây Hồ Group ↓ 72 → 54</div><div class="al-x">Financial data shows actual revenue 40% below FC. Retention probability dropped to 52%. Root cause: project delivery issues in Q4 2025 (POD data confirms 3 escalations).<br><strong>Impact: Re-classified from Strategic → Growth. Attack strategy shifted: Expansion paused, focus on retention.</strong></div></div></div>
+    <div class="al al-g"><div class="al-i">✓</div><div class="al-b"><div class="al-t">ALLOCATION COMPLETE — 142 leads distributed across 6 BD reps</div><div class="al-x">VIP: 23 leads → top 3 Senior BDs. Important: 41 → balanced load. Medium: 52 → all BDs. Tail: 26 → marketing nurture (BD touch quarterly only). Load variance: 14% (target ≤ 20%).</div></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- A3: GTM ACTION -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="pnl" id="p-a3">
+
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--a3)"></div>Agent 3 — GTM Action (Human-Driven, AI-Assisted) · Execution Layer</div>
+    <div class="al al-a"><div class="al-i">ℹ</div><div class="al-b"><div class="al-t">CEO Direction: Human-Driven, BD là 1st Testing</div><div class="al-x">Agent 3 KHÔNG tự quyết. BD nhận Attack Strategy V1 từ A2 → refine thành V2 dựa trên client relationship + market context. AI hỗ trợ: live scripts, handle objection gợi ý, channel operations (call/chat/SMS). BD quyết định approach, pricing, contract terms.</div></div></div>
+  </div>
+
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--a3)"></div>GTM Full Cycle — 6 Stages</div>
+    <div class="flow-h">
+      <div class="flow-box" style="border-color:var(--a3);flex:1"><div style="font-size:8px;font-weight:700;color:var(--a3)">STAGE 1</div><div style="font-size:10px;font-weight:700;color:var(--white)">APPROACH</div><div style="font-size:8px;color:var(--txt);margin-top:4px">Cold call / warm intro / referral<br><span class="pill p-ai" style="font-size:7px">AI: Live script</span></div></div>
+      <div class="flow-arr" style="color:var(--a3)">→</div>
+      <div class="flow-box" style="border-color:var(--a3);flex:1"><div style="font-size:8px;font-weight:700;color:var(--a3)">STAGE 2</div><div style="font-size:10px;font-weight:700;color:var(--white)">BRIEF</div><div style="font-size:8px;color:var(--txt);margin-top:4px">Company profile + case study<br><span class="pill p-ai" style="font-size:7px">AI: Auto-generate</span></div></div>
+      <div class="flow-arr" style="color:var(--a3)">→</div>
+      <div class="flow-box" style="border-color:var(--a3);flex:1"><div style="font-size:8px;font-weight:700;color:var(--a3)">STAGE 3</div><div style="font-size:10px;font-weight:700;color:var(--white)">PROPOSAL</div><div style="font-size:8px;color:var(--txt);margin-top:4px">Pricing + scope + bundling<br><span class="pill p-human" style="font-size:7px">HUMAN: Decide pricing</span></div></div>
+      <div class="flow-arr" style="color:var(--a3)">→</div>
+      <div class="flow-box" style="border-color:var(--a3);flex:1"><div style="font-size:8px;font-weight:700;color:var(--a3)">STAGE 4</div><div style="font-size:10px;font-weight:700;color:var(--white)">CONTRACT</div><div style="font-size:8px;color:var(--txt);margin-top:4px">Subscribe / Aspirational tier<br><span class="pill p-human" style="font-size:7px">HUMAN: Negotiate</span></div></div>
+      <div class="flow-arr" style="color:var(--a3)">→</div>
+      <div class="flow-box" style="border-color:var(--green);flex:1"><div style="font-size:8px;font-weight:700;color:var(--green)">STAGE 5</div><div style="font-size:10px;font-weight:700;color:var(--white)">RENEWAL</div><div style="font-size:8px;color:var(--txt);margin-top:4px">Renew + expand scope<br><span class="pill p-ai" style="font-size:7px">AI: Timing alert</span></div></div>
+      <div class="flow-arr" style="color:var(--green)">→</div>
+      <div class="flow-box" style="border-color:var(--teal);flex:1"><div style="font-size:8px;font-weight:700;color:var(--teal)">STAGE 6</div><div style="font-size:10px;font-weight:700;color:var(--white)">REFERRAL</div><div style="font-size:8px;color:var(--txt);margin-top:4px">Client giới thiệu client mới<br><span class="pill p-ai" style="font-size:7px">AI: Trigger detect</span></div></div>
+    </div>
+  </div>
+
+  <!-- Demo: Live Script -->
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--a3)"></div>Demo — AI-Assisted Live Script: HD Bank Cold Call</div>
+    <div class="c" style="border-left:4px solid var(--a3)">
+      <div class="cl" style="color:var(--a3)">CONTEXT LOADED FROM A2</div>
+      <div style="font-size:9px;color:var(--muted);line-height:1.6;margin-bottom:10px">Client: HD Bank | Vertical: Finance | CLV Score: 90 | Renewal: May 2026 | Current product: Performance Ads | Bundle recommend: A (Perf + SEO)</div>
+
+      <div style="border:1px solid var(--a3);border-radius:8px;padding:12px;margin-bottom:8px">
+        <div style="font-size:9px;font-weight:700;color:var(--a3);margin-bottom:6px">OPENING SCRIPT (AI-Generated based on client context)</div>
+        <div style="font-size:10px;color:var(--white);line-height:1.8;font-style:italic">"Xin chào anh/chị [CMO Name], em là [BD Name] từ PMAX. Em biết HD Bank đang chạy Performance Marketing rất hiệu quả — bên em thấy ngành Finance năm nay đang có shift mạnh sang SEO organic, đặc biệt segment tài chính cá nhân. Em muốn chia sẻ một vài insights từ clients cùng vertical để anh/chị reference."</div>
+      </div>
+
+      <div style="border:1px solid var(--amber);border-radius:8px;padding:12px;margin-bottom:8px">
+        <div style="font-size:9px;font-weight:700;color:var(--amber);margin-bottom:6px">HANDLE OBJECTION — "Đang có agency rồi"</div>
+        <div style="font-size:10px;color:var(--white);line-height:1.8;font-style:italic">"Dạ em hiểu ạ. Thực ra em không suggest thay đổi agency ngay — em muốn chia sẻ benchmark data ngành Finance mà PMAX đang có, để anh/chị có thêm data point so sánh. Nếu anh/chị thấy hữu ích, mình book 30 phút tuần sau để deep dive?"</div>
+      </div>
+
+      <div style="border:1px solid var(--green);border-radius:8px;padding:12px">
+        <div style="font-size:9px;font-weight:700;color:var(--green);margin-bottom:6px">CHANNEL OPS — Multi-touch Sequence (AI-scheduled)</div>
+        <div style="font-size:9px;color:var(--txt);line-height:1.8">
+          Day 1: Cold call (script above) <span class="pill p-human" style="font-size:7px">BD EXECUTES</span><br>
+          Day 2: Follow-up email + Ebook Finance Benchmark <span class="pill p-ai" style="font-size:7px">AUTO-SEND</span><br>
+          Day 4: SMS reminder if email opened <span class="pill p-ai" style="font-size:7px">TRIGGER-BASED</span><br>
+          Day 7: 2nd call (different angle) <span class="pill p-human" style="font-size:7px">BD EXECUTES</span><br>
+          Day 14: LinkedIn connect + share article <span class="pill p-human" style="font-size:7px">BD EXECUTES</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--red)"></div>GTM Action Alerts</div>
+    <div class="al al-a"><div class="al-i">⚠</div><div class="al-b"><div class="al-t">STRATEGY V2 DIVERGENCE — Ngọc changed pricing for Gamuda</div><div class="al-x">A2 recommended Bundle A (2.76 tỷ, margin 26%). Ngọc submitted Proposal with custom pricing: 2.4 tỷ (margin 21% — below floor 23%).<br><strong>Alert: Margin below floor → escalate to BDM for approval. Override logged to learning file.</strong></div></div></div>
+    <div class="al al-g"><div class="al-i">✓</div><div class="al-b"><div class="al-t">SCRIPT PERFORMANCE — Week 11 Results</div><div class="al-x">Finance vertical script: 34% qualification rate (vs. 28% generic script → +21% uplift). Top performer: Đại (42% qualify rate with Finance script). Objection "đang có agency" handle: 18% convert to meeting (vs. 11% without AI script).</div></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- A4: BD MANAGEMENT -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="pnl" id="p-a4">
+
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--a4)"></div>Agent 4 — BD Management (AI-Driven) · Decision Tree Dashboard</div>
+    <div class="g3">
+      <div class="gauge"><div class="gauge-l">TEAM PIPELINE (ELV)</div><div class="gauge-n" style="color:var(--a4)">24.8 <span style="font-size:12px">tỷ</span></div><div class="gauge-bar"><div class="gauge-fill" style="width:83%;background:var(--a4)"></div></div><div class="gauge-s">Target: 30 tỷ · Gap: 5.2 tỷ</div></div>
+      <div class="gauge"><div class="gauge-l">Q1 ACHIEVEMENT</div><div class="gauge-n" style="color:var(--amber)">72%</div><div class="gauge-bar"><div class="gauge-fill" style="width:72%;background:var(--amber)"></div></div><div class="gauge-s">7.2/10 tỷ · 16 days remaining</div></div>
+      <div class="gauge"><div class="gauge-l">FORECAST ACCURACY</div><div class="gauge-n" style="color:var(--green)">84%</div><div class="gauge-bar"><div class="gauge-fill" style="width:84%;background:var(--green)"></div></div><div class="gauge-s">Target ≥ 80% ✓</div></div>
+    </div>
+  </div>
+
+  <!-- BD Achievement vs Target -->
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--a4)"></div>BD Achievement vs Target — Decision Tree Output</div>
+    <table>
+      <thead><tr><th>BD REP</th><th>TARGET Q1</th><th>ACTUAL</th><th>%</th><th>STATUS</th><th>DECISION TREE</th><th>AUTO-RECOMMEND ACTION</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Đại</strong></td><td class="mono">1.8 tỷ</td><td class="mono">1.92 tỷ</td><td class="mono" style="color:var(--green)">107%</td><td><span class="pill p-m">OVER ▲</span></td><td style="color:var(--a1)">Stretch target + mentor role</td><td>Tăng target Q2 +15%. Assign mentoring My (underperforming). Reward: priority VIP lead allocation.</td></tr>
+        <tr><td><strong>Ngọc</strong></td><td class="mono">2.0 tỷ</td><td class="mono">1.85 tỷ</td><td class="mono" style="color:var(--amber)">93%</td><td><span class="pill p-t">NEAR HIT</span></td><td style="color:var(--amber)">Accelerate pipeline</td><td>2 deals đang ở Proposal (Nova World + VPBank = 1.4 tỷ potential). Focus 100% closing effort. Pause new prospecting 2 tuần.</td></tr>
+        <tr><td><strong>Phương</strong></td><td class="mono">1.5 tỷ</td><td class="mono">1.12 tỷ</td><td class="mono" style="color:var(--amber)">75%</td><td><span class="pill p-a">MISS ↓</span></td><td style="color:var(--red)">Intervention needed</td><td>Gap: 0.38 tỷ in 16 days. Need 2 Medium deals to close. BDM review: re-allocate 3 Ready-to-Close leads from Loan's pipeline.</td></tr>
+        <tr><td><strong>Thảo</strong></td><td class="mono">1.8 tỷ</td><td class="mono">1.68 tỷ</td><td class="mono" style="color:var(--amber)">93%</td><td><span class="pill p-t">NEAR HIT</span></td><td style="color:var(--amber)">Accelerate pipeline</td><td>1 VIP deal (HD Saison) at Negotiation stage. Est. close: 2 tuần. If closed → hits 102%. Focus call this week.</td></tr>
+        <tr><td><strong>My</strong></td><td class="mono">1.6 tỷ</td><td class="mono">0.88 tỷ</td><td class="mono" style="color:var(--red)">55%</td><td><span class="pill p-a">MISS ↓↓</span></td><td style="color:var(--red)">Critical intervention</td><td>Gap: 0.72 tỷ — unlikely to close in 16 days. Root cause: 5 VIP leads but 0 at Proposal+ stage. Skill gap: low conversion Lead→Prospect (18% vs team avg 30%). <strong>Action: Pair with Đại (mentor). Weekly coaching sessions. Reduce VIP load to 3.</strong></td></tr>
+        <tr><td><strong>Loan</strong></td><td class="mono">1.3 tỷ</td><td class="mono">0.75 tỷ</td><td class="mono" style="color:var(--red)">58%</td><td><span class="pill p-a">MISS ↓</span></td><td style="color:var(--red)">Intervention needed</td><td>Junior BD — first quarter. Pipeline has 6 leads but low velocity. <strong>Action: Transfer 3 Ready-to-Close leads to Phương. Focus Loan on Lead Gen training (A3 script compliance).</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Decision Tree Visualization -->
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--a4)"></div>Decision Tree Logic (CEO Brief: Hit — Miss — Over)</div>
+    <div class="g3">
+      <div>
+        <div class="dt-node over">
+          <div class="dt-q">OVER (≥ 100% Target)</div>
+          <div class="dt-a">
+            <strong>Logic:</strong><br>
+            1. IF over by ≥ 10% → assign Stretch Target next Q (+15%)<br>
+            2. IF over + high win rate vertical → assign Mentor role for underperformers<br>
+            3. Reward: priority VIP allocation + bonus flag to HR<br>
+            4. Learning: extract what worked → feed into A3 script library
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="dt-node miss" style="border-left-color:var(--amber)">
+          <div class="dt-q">NEAR HIT (80–99% Target)</div>
+          <div class="dt-a">
+            <strong>Logic:</strong><br>
+            1. IF gap < 20% AND pipeline has Proposal+ deals → Accelerate: pause prospecting, focus closing<br>
+            2. IF gap < 20% BUT no Proposal+ deals → Reallocate: BDM assign Ready-to-Close leads from other reps<br>
+            3. Daily check-in with BDM (auto-scheduled)<br>
+            4. Forecast update: recalculate probability daily
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="dt-node miss">
+          <div class="dt-q">MISS (< 80% Target)</div>
+          <div class="dt-a">
+            <strong>Logic:</strong><br>
+            1. IF miss + low conversion rate → <strong>Skill issue</strong> → pair with mentor + training plan<br>
+            2. IF miss + ok conversion but low activity → <strong>Effort issue</strong> → increase activity targets 50%<br>
+            3. IF miss + ok activity + ok conversion → <strong>Allocation issue</strong> → A2 re-allocate higher-value leads<br>
+            4. CRO review required within 48h<br>
+            5. IF miss 2 consecutive quarters → performance plan
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ELV Tracking -->
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--a4)"></div>BD Portfolio — Expected Lifetime Value (ELV) Tracking</div>
+    <table>
+      <thead><tr><th>BD REP</th><th>PORTFOLIO SIZE</th><th>AVG CLV/CLIENT</th><th>ELV (3-Year)</th><th>PORTFOLIO HEALTH</th><th>RISK FLAG</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Đại</strong></td><td class="mono">12 clients</td><td class="mono">1.8 tỷ</td><td class="mono" style="color:var(--green)">21.6 tỷ</td><td><span class="pill p-m">STRONG</span></td><td>—</td></tr>
+        <tr><td><strong>Ngọc</strong></td><td class="mono">15 clients</td><td class="mono">1.5 tỷ</td><td class="mono" style="color:var(--green)">22.5 tỷ</td><td><span class="pill p-m">STRONG</span></td><td>2 stalled deals</td></tr>
+        <tr><td><strong>Phương</strong></td><td class="mono">8 clients</td><td class="mono">1.2 tỷ</td><td class="mono" style="color:var(--amber)">9.6 tỷ</td><td><span class="pill p-t">BUILDING</span></td><td>Gap to Q1 target</td></tr>
+        <tr><td><strong>Thảo</strong></td><td class="mono">11 clients</td><td class="mono">1.4 tỷ</td><td class="mono" style="color:var(--green)">15.4 tỷ</td><td><span class="pill p-m">STRONG</span></td><td>—</td></tr>
+        <tr><td><strong>My</strong></td><td class="mono">14 clients</td><td class="mono">0.8 tỷ</td><td class="mono" style="color:var(--red)">11.2 tỷ</td><td><span class="pill p-a">AT RISK</span></td><td>Low conversion + overload</td></tr>
+        <tr><td><strong>Loan</strong></td><td class="mono">6 clients</td><td class="mono">0.6 tỷ</td><td class="mono" style="color:var(--amber)">3.6 tỷ</td><td><span class="pill p-t">NEW</span></td><td>Junior — learning curve</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec">
+    <div class="st"><div class="d" style="background:var(--red)"></div>BD Management Alerts</div>
+    <div class="al al-r"><div class="al-i">✖</div><div class="al-b"><div class="al-t">CRITICAL — My: 55% achievement + skill gap detected</div><div class="al-x">Decision tree triggered: MISS + low conversion (18% vs 30% avg) = <strong>Skill issue</strong>. Auto-actions:<br>1. Paired with Đại as mentor (notified both via Google Chat)<br>2. Weekly 1:1 coaching auto-scheduled (Thu 4PM)<br>3. VIP load reduced from 5 → 3 (2 VIP leads reassigned to Thảo)<br>4. CRO flagged for 48h review (deadline: Wed 18 Mar)<br><strong>If no improvement by Week 14 → recommend formal performance plan.</strong></div></div></div>
+    <div class="al al-a"><div class="al-i">⚠</div><div class="al-b"><div class="al-t">Q1 GAP ANALYSIS — Team needs 2.8 tỷ in 16 days</div><div class="al-x">Current pipeline at Proposal+ stage: 4.2 tỷ (weighted probability: 2.5 tỷ). Gap: 2.8 tỷ needed, 2.5 tỷ probable = 89% coverage.<br><strong>Risk: if 1 VIP deal (Nova World, 1.2 tỷ) slips → coverage drops to 71%. Mitigation: BDM personal call to Nova World CMO this week.</strong></div></div></div>
+    <div class="al al-g"><div class="al-i">✓</div><div class="al-b"><div class="al-t">LEARNING FILE — Decision Tree Effectiveness</div><div class="al-x">Over the last 8 weeks: 4 "MISS" reps received intervention. Results: 3/4 improved to ≥ 90% in following quarter. 1/4 (new hire) still building. Decision tree accuracy: 84% (correct root cause identification). <strong>Pattern: "Skill issue" interventions most effective when paired with top performer (40% recovery rate vs 15% for training-only).</strong></div></div></div>
+  </div>
+</div>
+
+<div class="footer">PMAX Rev Ops · 4-Agent SMART Framework for BD Team · CEO Brief Aligned · v2.0 · Q1 2026 · CRO Office · All data is illustrative</div>
+
+<script>
+function sw(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('active'));
+  document.querySelector(`.tab[data-t="${id}"]`).classList.add('active');
+  document.getElementById(`p-${id}`).classList.add('active');
+}
+</script>
+</body>
+</html>
